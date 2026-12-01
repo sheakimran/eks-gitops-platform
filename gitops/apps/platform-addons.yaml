@@ -1,0 +1,81 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: platform-addons
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - list:
+        elements:
+          - name: ingress-nginx
+            namespace: ingress-nginx
+            repoURL: https://kubernetes.github.io/ingress-nginx
+            chart: ingress-nginx
+            version: 4.12.1
+            valuesFile: gitops/values/ingress-nginx.yaml
+          - name: external-secrets
+            namespace: external-secrets
+            repoURL: https://charts.external-secrets.io
+            chart: external-secrets
+            version: 0.12.1
+            valuesFile: gitops/values/generated/external-secrets.yaml
+          - name: aws-load-balancer-controller
+            namespace: kube-system
+            repoURL: https://aws.github.io/eks-charts
+            chart: aws-load-balancer-controller
+            version: 1.8.3
+            valuesFile: gitops/values/generated/aws-load-balancer-controller.yaml
+          - name: cluster-autoscaler
+            namespace: kube-system
+            repoURL: https://kubernetes.github.io/autoscaler
+            chart: cluster-autoscaler
+            version: 9.43.2
+            valuesFile: gitops/values/generated/cluster-autoscaler.yaml
+          - name: metrics-server
+            namespace: kube-system
+            repoURL: https://kubernetes-sigs.github.io/metrics-server/
+            chart: metrics-server
+            version: 3.12.2
+            valuesFile: gitops/values/metrics-server.yaml
+          - name: kube-prometheus-stack
+            namespace: monitoring
+            repoURL: https://prometheus-community.github.io/helm-charts
+            chart: kube-prometheus-stack
+            version: 65.8.0
+            valuesFile: gitops/values/monitoring.yaml
+  template:
+    metadata:
+      name: '{{.name}}'
+      labels:
+        app.kubernetes.io/part-of: platform
+    spec:
+      project: platform
+      sources:
+        - repoURL: '{{.repoURL}}'
+          chart: '{{.chart}}'
+          targetRevision: '{{.version}}'
+          helm:
+            releaseName: '{{.name}}'
+            valueFiles:
+              - '$values/{{.valuesFile}}'
+        - repoURL: https://github.com/sheakimran/eks-gitops-platform.git
+          targetRevision: main
+          ref: values
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{.namespace}}'
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - ServerSideApply=true
+        retry:
+          limit: 5
+          backoff:
+            duration: 5s
+            factor: 2
+            maxDuration: 3m

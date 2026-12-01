@@ -1,0 +1,27 @@
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfvars
+!*.tfvars.example
+.terraform.lock.hcl.bak
+
+# Helm / Kubernetes
+charts/**/charts/
+charts/**/Chart.lock
+*.tgz
+kubeconfig*
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Local
+rendered.yaml
+.env
+.DS_Store
+Thumbs.db
+dist/

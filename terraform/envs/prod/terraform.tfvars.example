@@ -1,0 +1,18 @@
+project_name = "eks-gitops"
+environment  = "prod"
+aws_region   = "us-east-1"
+
+single_nat_gateway         = false
+enable_interface_endpoints = true
+
+node_instance_types = ["m6i.xlarge"]
+node_min_size       = 3
+node_desired_size   = 3
+node_max_size       = 9
+
+# Replace with your office/VPN egress CIDR before applying.
+endpoint_public_access_cidrs = ["198.51.100.10/32"]
+
+cluster_admin_arns = [
+  # "arn:aws:iam::111122223333:role/AWSReservedSSO_PlatformAdmin_abc123",
+]

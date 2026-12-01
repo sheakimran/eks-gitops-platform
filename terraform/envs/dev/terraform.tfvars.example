@@ -1,0 +1,17 @@
+project_name = "eks-gitops"
+environment  = "dev"
+aws_region   = "us-east-1"
+
+# One NAT gateway keeps the demo cheap. Use false for production.
+single_nat_gateway         = true
+enable_interface_endpoints = false
+
+node_instance_types = ["m6i.large"]
+node_min_size       = 2
+node_desired_size   = 2
+node_max_size       = 4
+
+# Never leave the production API open to the internet. Dev is open for convenience only.
+endpoint_public_access_cidrs = ["0.0.0.0/0"]
+
+cluster_admin_arns = []

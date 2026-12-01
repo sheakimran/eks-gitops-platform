@@ -1,0 +1,17 @@
+cloudProvider: aws
+awsRegion: ${AWS_REGION}
+autoDiscovery:
+  clusterName: ${CLUSTER_NAME}
+  tags:
+    - k8s.io/cluster-autoscaler/enabled
+    - k8s.io/cluster-autoscaler/${CLUSTER_NAME}
+rbac:
+  serviceAccount:
+    create: true
+    name: cluster-autoscaler
+    annotations:
+      eks.amazonaws.com/role-arn: ${CLUSTER_AUTOSCALER_ROLE_ARN}
+extraArgs:
+  balance-similar-node-groups: true
+  skip-nodes-with-system-pods: false
+  expander: least-waste
