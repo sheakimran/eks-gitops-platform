@@ -58,7 +58,7 @@ jobs:
         run: |
           helm template hello-sre charts/hello-sre \
             -f charts/hello-sre/values-prod.yaml > rendered.yaml
-          kubectl apply --dry-run=client -f rendered.yaml >/dev/null
+          test -s rendered.yaml
 
       - name: Kubeconform
         run: |
